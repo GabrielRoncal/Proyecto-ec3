@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{layout :: head}"></div>
+</head>
+<body>
+    <div th:replace="~{layout :: header}"></div>
+
+    <div class="container mt-4 mb-5"> 
+        <h1 class="mb-4 text-primary" th:text="${titulo} ?: 'Detalle de Categoría'"></h1>
+        
+        <a th:href="@{/categorias}" class="btn btn-outline-secondary mb-4 shadow-sm">
+            <i class="fas fa-arrow-left"></i> Volver al Listado de Categorías
+        </a>
+        
+        <div class="card shadow-lg mb-5 border-info">
+            <div class="card-header bg-primary text-white"> 
+                <h4 class="mb-0"><i class="fas fa-folder"></i> Información de la Categoría</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2"><strong>ID:</strong> <span th:text="${categoria.idCategoria}">1</span></div>
+                    <div class="col-md-6 mb-2"><strong>Nombre:</strong> <span th:text="${categoria.nombre}">Documentos PDF</span></div>
+                    <div class="col-12 mb-2"><strong>Descripción:</strong> <span th:text="${categoria.descripcion ?: 'N/A'}">Descripción detallada de la categoría.</span></div>
+                    <div class="col-12">
+                        <strong>Estado:</strong> 
+                        <span th:if="${categoria.estado == 'A'}" class="badge bg-success">Activo</span>
+                        <span th:if="${categoria.estado == 'I'}" class="badge bg-danger">Inactivo</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-end">
+                <a th:href="@{/categorias/formulario(id=${categoria.idCategoria})}" class="btn btn-info text-white shadow-sm" title="Editar Categoría">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+            </div>
+        </div>
+        
+        <hr/>
+
+        <h2 class="mb-3 text-secondary"><i class="fas fa-file-alt"></i> Recursos Digitales Asociados</h2>
+        
+        <div th:if="${#lists.isEmpty(categoria.listaRecursos)}" class="alert alert-warning" role="alert">
+            Esta categoría no tiene recursos digitales asociados.
+        </div>
+        
+        <div th:unless="${#lists.isEmpty(categoria.listaRecursos)}" class="table-responsive">
+            <table class="table table-striped table-hover align-middle shadow-sm">
+                <thead class="table-primary"> 
+                    <tr>
+                        <th>ID Recurso</th>
+                        <th>Título</th>
+                        <th>URL/Ruta</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="recurso : ${categoria.listaRecursos}">
+                        <td th:text="${recurso.idRecurso}">1</td>
+                        <td th:text="${recurso.nombre}">Guía de Spring Boot</td>
+                        <td class="text-truncate" style="max-width: 200px;"><a th:href="${recurso.urlRuta}" target="_blank" th:text="${recurso.urlRuta}"></a></td>
+                        <td th:text="${recurso.descripcion}">Breve descripción.</td>
+                        <td>
+                            <span th:if="${recurso.estado == 'A'}" class="badge bg-success">Disponible</span>
+                            <span th:if="${recurso.estado == 'I'}" class="badge bg-danger">No Disponible</span>
+                        </td>
+                        <td class="text-center">
+                            <a th:href="@{/recursos/{id}(id=${recurso.idRecurso})}" class="btn btn-sm btn-primary" title="Ver Recurso">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div th:replace="~{layout :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

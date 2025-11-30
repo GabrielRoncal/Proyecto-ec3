@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{layout :: head}"></div>
+</head>
+<body>
+    <div th:replace="~{layout :: header}"></div>
+
+    <div class="container mt-4 mb-5">
+        <h1 class="mb-4 text-primary" th:text="${titulo}">Registrar/Editar Recurso</h1>
+        
+        <div class="card shadow-lg p-4">
+            <form th:action="@{/recursos/guardar}" th:object="${recursoDigitalDTO}" method="post">
+                
+                <input type="hidden" th:field="*{idRecurso}" />
+                
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Título del Recurso:</label>
+                    <input 
+                        type="text" 
+                        th:field="*{nombre}" 
+                        class="form-control" 
+                        th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''" 
+                        id="nombre" 
+                        placeholder="Ej: Guía de Introducción a Spring Boot" 
+                        required
+                    />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="idCategoria" class="form-label">Categoría Asociada:</label>
+                    <select 
+                        th:field="*{idCategoria}" 
+                        class="form-select" 
+                        th:classappend="${#fields.hasErrors('idCategoria')} ? 'is-invalid' : ''" 
+                        id="idCategoria" 
+                        required
+                    >
+                        <option value="">-- Seleccione una Categoría --</option>
+                        <option 
+                            th:each="cat : ${categorias}" 
+                            th:value="${cat.idCategoria}" 
+                            th:text="${cat.nombre}"
+                        >PDF Documentos</option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('idCategoria')}" th:errors="*{idCategoria}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="urlRuta" class="form-label">URL o Ruta:</label>
+                    <input 
+                        type="text" 
+                        th:field="*{urlRuta}" 
+                        class="form-control" 
+                        th:classappend="${#fields.hasErrors('urlRuta')} ? 'is-invalid' : ''" 
+                        id="urlRuta" 
+                        placeholder="Ej: https://ejemplo.com/doc.pdf o /archivos/doc.pdf" 
+                        required
+                    />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('urlRuta')}" th:errors="*{urlRuta}"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label">Descripción Detallada:</label>
+                    <textarea th:field="*{descripcion}" class="form-control" id="descripcion" rows="3" placeholder="Descripción breve del contenido del recurso."></textarea>
+                </div>
+                
+                <div class="mb-3" th:if="${recursoDigitalDTO.idRecurso != null}">
+                    <label for="estado" class="form-label">Estado:</label>
+                    <select th:field="*{estado}" class="form-select" id="estado">
+                        <option value="A">A - Activo (Disponible)</option>
+                        <option value="I">I - Inactivo (No Disponible)</option>
+                    </select>
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/recursos}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary shadow">
+                        <i class="fas fa-save"></i> Guardar Recurso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div th:replace="~{layout :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

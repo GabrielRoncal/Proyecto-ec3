@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{layout :: head}"></div>
+</head>
+<body>
+    <div th:replace="~{layout :: header}"></div>
+
+    <div class="container mt-4 mb-5">
+        <h1 class="mb-4 text-primary" th:text="${titulo} ?: 'Listado de Categorías'">Listado de Categorías</h1>
+        
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fas fa-filter"></i> Filtros de Búsqueda</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/categorias}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-6 col-lg-4">
+                        <label for="nombre" class="form-label">Buscar por Nombre:</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control" 
+                               th:value="${filtroNombre}" placeholder="Escribe parte del nombre...">
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-3">
+                        <label for="estado" class="form-label">Filtrar por Estado:</label>
+                        <select id="estado" name="estado" class="form-select">
+                            <option value="">-- Seleccionar Estado --</option>
+                            <option value="A" th:selected="${filtroEstado == 'A'}">Activo</option>
+                            <option value="I" th:selected="${filtroEstado == 'I'}">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12 col-lg-5 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary me-2 shadow-sm">
+                            <i class="fas fa-search"></i> Aplicar Filtros
+                        </button>
+                        <a th:href="@{/categorias}" class="btn btn-secondary shadow-sm">
+                            <i class="fas fa-sync-alt"></i> Limpiar Filtros
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mb-3">
+            <a th:href="@{/categorias/formulario}" class="btn btn-success shadow-sm">
+                <i class="fas fa-plus"></i> Registrar Nueva Categoría
+            </a>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(listaCategorias)}" class="alert alert-info" role="alert">
+            No se encontraron categorías que cumplan con el filtro.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(listaCategorias)}" class="table-responsive">
+            <table class="table table-striped table-hover align-middle shadow-sm">
+                <thead class="table-primary">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cat : ${listaCategorias}">
+                        <td th:text="${cat.idCategoria}"></td>
+                        <td th:text="${cat.nombre}"></td>
+                        <td th:text="${cat.descripcion ?: 'N/A'}"></td>
+                        <td>
+                            <span th:if="${cat.estado == 'A'}" class="badge bg-success">Activo</span>
+                            <span th:if="${cat.estado == 'I'}" class="badge bg-danger">Inactivo</span>
+                        </td>
+                        <td class="text-center">
+                            <a th:href="@{/categorias/detalle/{id}(id=${cat.idCategoria})}" 
+                               class="btn btn-sm btn-primary me-2" title="Ver Detalle">
+                               <i class="fas fa-eye"></i>
+                            </a>
+
+                            <a th:href="@{/categorias/formulario(id=${cat.idCategoria})}" 
+                               class="btn btn-sm btn-info text-white me-2" title="Editar">
+                               <i class="fas fa-edit"></i>
+                            </a>
+
+                            <a th:if="${cat.estado == 'A'}" th:href="@{/categorias/eliminar/{id}(id=${cat.idCategoria})}" 
+                               onclick="return confirm('¿Está seguro de inactivar esta categoría?')"
+                               class="btn btn-sm btn-success me-2" title="Inactivar"> 
+                                <i class="fas fa-toggle-off"></i>
+                            </a>
+
+                            <a th:if="${cat.estado == 'I'}" th:href="@{/categorias/activar/{id}(id=${cat.idCategoria})}" 
+                               onclick="return confirm('¿Está seguro de activar esta categoría?')"
+                               class="btn btn-sm btn-warning me-2" title="Activar">
+                                <i class="fas fa-toggle-on"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div th:replace="~{layout :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
